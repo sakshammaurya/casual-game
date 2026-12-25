@@ -1,4 +1,4 @@
-# Cover Duel
+# Cover Duel 3D
 
 A local two-player rooftop shooting game. Each attacker gets **3 shots in 7 seconds**. The defender can duck behind a crate, move, or jump. Ducking consumes stamina; release hide to recover. Cover takes damage and can break. Four hits win a round; first to two round wins takes the match. Health and cover reset between rounds, and the starting player alternates.
 
@@ -16,9 +16,10 @@ Hold shoot for repeated shots; the firing cooldown limits the rate. Aiming is au
 
 ## Run
 
-Requires Node.js 18 or newer. No packages need installing.
+Requires Node.js 18 or newer and a browser with WebGL 2 / hardware acceleration.
 
 ```sh
+npm ci
 npm run dev
 ```
 
@@ -26,4 +27,16 @@ Open http://localhost:5174. Run `npm test` for gameplay and physics checks.
 
 ## Implementation
 
-Canvas rendering with a 120 Hz fixed-step simulation, ballistic bullets, swept collision tests against both cover and players, gravity-based jumps, smooth ducking, and delayed turn handoffs until bullets finish travelling. Optional synthesized sound effects; no music or external assets.
+Three.js renders a perspective rooftop arena with textured skeletal characters, dynamic shadows, a fogged city skyline, rooftop machinery, and physically based materials. The presentation uses 3D geometry; the local duel still plays along one horizontal combat lane so two people can share a keyboard.
+
+Character animation combines the imported idle clip with two-bone inverse kinematics for rifle grips and crouching, distance-driven foot cycles, airborne leg tucking, recoil, hit reactions, and a defeat pose. Bullets, cover damage, shell particles, and camera feedback follow gameplay events. The 120 Hz gameplay simulation preserves the existing ballistic shots, swept collision checks, turn limits, stamina, and win conditions. Projectile speed and jump height are intentionally arcade-tuned, not a real-world ballistics simulation.
+
+Use **Quality: high/low** to reduce GPU load. Low quality disables shadows and reduces render resolution. Optional synthesized sound effects; no music.
+
+The soldier model is loaded locally from `assets/soldier.glb`; dependency versions are pinned by `package-lock.json`. See [asset attribution](assets/ATTRIBUTION.md).
+
+## Motion review
+
+Open http://localhost:5174/qa-review.html to scrub the deterministic six-second animation sequence at normal or quarter speed, with front and side cameras. The `window.animationQA` adapter in the main page samples final world-space limb segments and hand/grip anchors after posing the skeleton. `?qa` suspends the live loop for automated collection.
+
+Automated gameplay tests use a mock renderer and do not establish WebGL rendering correctness. Browser-rendered evidence and numerical motion traces are collected separately. Numeric contact/rigidity checks do not certify natural motion or correct finger wrapping; visual review remains necessary.

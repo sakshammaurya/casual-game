@@ -5,12 +5,13 @@ A collection of browser games.
 - **2048** — the original game in the repository root.
 - **Wildwood** — stickman archery survival in [`wildwood/`](./wildwood/), with gravity, wind, headshots, enemy waves, and local high scores.
 
-- **Cover Duel** — local two-player shoot-and-hide rooftop duels in [`cover-duel/`](./cover-duel/), with alternating attack turns, stamina, breakable cover, and an optional computer opponent.
+- **Cover Duel 3D** — local two-player shoot-and-hide rooftop duels in [`cover-duel/`](./cover-duel/), with animated soldier rigs, dynamic lighting, alternating attack turns, stamina, breakable cover, and an optional computer opponent.
 
 ## Run Cover Duel
 
 ```sh
 cd cover-duel
+npm ci
 npm run dev
 ```
 
