@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{integrate,segmentCircle,ballisticAngle,GRAVITY}from './physics.js';
+test('ballistic motion is independent of simulation step size',()=>{const a={x:0,y:0,vx:600,vy:-300},b={...a};integrate(a,1,20);for(let i=0;i<120;i++)integrate(b,1/120,20);assert.ok(Math.abs(a.x-b.x)<1e-8);assert.ok(Math.abs(a.y-b.y)<1e-8);assert.equal(a.y,0)});
+test('swept collision catches fast arrows crossing a head between frames',()=>{assert.equal(segmentCircle(0,100,200,100,100,100,14),true);assert.equal(segmentCircle(0,100,200,100,100,120,14),false)});
+test('enemy ballistic aim reaches the target at a different elevation',()=>{for(const dy of[-120,0,100]){const dx=800,v=780,a=ballisticAngle(dx,dy,v),t=dx/(v*Math.cos(a));assert.ok(Math.abs(v*Math.sin(a)*t+GRAVITY*t*t/2-dy)<1e-8)}});
