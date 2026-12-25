@@ -5,6 +5,17 @@ A collection of browser games.
 - **2048** — the original game in the repository root.
 - **Wildwood** — stickman archery survival in [`wildwood/`](./wildwood/), with gravity, wind, headshots, enemy waves, and local high scores.
 
+- **Cover Duel** — local two-player shoot-and-hide rooftop duels in [`cover-duel/`](./cover-duel/), with alternating attack turns, stamina, breakable cover, and an optional computer opponent.
+
+## Run Cover Duel
+
+```sh
+cd cover-duel
+npm run dev
+```
+
+Open http://localhost:5174. Blue uses A/D to move, W to jump, S to hide or aim low, and F to shoot. Orange uses the arrow keys and L to shoot. First to two round wins takes the match. Run `npm test` in `cover-duel` for its 10 gameplay/runtime tests. See [the controls and rules](./cover-duel/README.md).
+
 ## Run Wildwood
 
 Requires Node.js 18 or newer. No dependency installation is needed.
