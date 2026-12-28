@@ -1,42 +1,42 @@
-# Cover Duel 3D
+# Cover Duel 3D — Field Standoff
 
-A local two-player rooftop shooting game. Each attacker gets **3 shots in 7 seconds**. The defender can duck behind a crate, move, or jump. Ducking consumes stamina; release hide to recover. Cover takes damage and can break. Four hits win a round; first to two round wins takes the match. Health and cover reset between rounds, and the starting player alternates.
+A local two-player shoot-and-hide game in a grassy 3D field. Move freely across both ground axes, flank brick walls, and take turns attacking. An optional computer opponent moves and dodges in the field too.
 
-Choose **Two players** for shared-keyboard play or **Vs computer** to practice as Blue. This is local multiplayer, not online multiplayer.
+## Play
 
-| Action | Blue | Orange |
-| --- | --- | --- |
-| Move | A / D | Left / Right |
-| Jump | W | Up |
-| Hide on defense / aim low on attack | S | Down |
-| Shoot while attacking | F | L |
-| Pause | P / Escape | P / Escape |
-
-Hold shoot for repeated shots; the firing cooldown limits the rate. Aiming is automatic toward the rival's standing position: duck or jump to dodge. Hold S (Blue) or Down (Orange) while attacking to aim low and break the rival's cover. Once the crate breaks, low shots can hit a hiding rival. Jumping changes your shot's angle. Hiding takes a short moment to lower your character. Once exhausted, release hide and recover some stamina before hiding again. Touch controls are available; landscape orientation works best.
-
-## Run
-
-Requires Node.js 18 or newer and a browser with WebGL 2 / hardware acceleration.
+Requires Node.js 18+ and a browser with WebGL 2 / hardware acceleration.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:5174. Run `npm test` for gameplay and physics checks.
+Open http://localhost:5174. Run `npm test` for the 13 gameplay, camera-framing, and UI-runtime tests.
 
-## Implementation
+| Action | Blue | Orange |
+| --- | --- | --- |
+| Move across the field | WASD | Arrow keys |
+| Jump | Space | Enter |
+| Crouch while defending | C | K |
+| Shoot while attacking | F | L |
+| Pause | P / Escape | P / Escape |
 
-Three.js renders a perspective rooftop arena with textured skeletal characters, dynamic shadows, a fogged city skyline, rooftop machinery, and physically based materials. The presentation uses 3D geometry; the local duel still plays along one horizontal combat lane so two people can share a keyboard.
+Touch buttons include all four movement directions. Landscape orientation works best on a phone. This is local multiplayer, not online multiplayer.
 
-Character animation combines the imported idle clip with two-bone inverse kinematics for rifle grips and crouching, distance-driven foot cycles, airborne leg tucking, recoil, hit reactions, and a defeat pose. Bullets, cover damage, shell particles, and camera feedback follow gameplay events. The 120 Hz gameplay simulation preserves the existing ballistic shots, swept collision checks, turn limits, stamina, and win conditions. Projectile speed and jump height are intentionally arcade-tuned, not a real-world ballistics simulation.
+## Rules
 
-Use **Quality: high/low** to reduce GPU load. Low quality disables shadows and reduces render resolution. Optional synthesized sound effects; no music.
+- Each attack turn lasts seven seconds with three shots. Shots aim at the rival's position when fired; moving after a shot can evade it.
+- Walls block movement, but bullets penetrate them. Each wall crossed reduces damage to 60% of the incoming damage. An unobstructed shot deals 1 HP; one wall reduces that to 0.6 HP, two walls to 0.36 HP.
+- Each wall breaks after four bullet hits. Cracks, impact marks and rubble show its condition. Destroyed walls no longer block movement or reduce bullet damage.
+- Crouching lowers your profile and consumes stamina. Release crouch to recover. Cover offers protection, not immunity.
+- Both players start with 4 HP. First to two round wins takes the match. Walls and health reset between rounds.
 
-The soldier model is loaded locally from `assets/soldier.glb`; dependency versions are pinned by `package-lock.json`. See [asset attribution](assets/ATTRIBUTION.md).
+## 3D and camera
 
-## Motion review
+The perspective camera frames the complete playable volume, including jump height, with padding for the HUD. Field bounds prevent either player leaving the arena. Camera projection tests cover landscape, portrait and ultrawide aspect ratios.
 
-Open http://localhost:5174/qa-review.html to scrub the deterministic six-second animation sequence at normal or quarter speed, with front and side cameras. The `window.animationQA` adapter in the main page samples final world-space limb segments and hand/grip anchors after posing the skeleton. `?qa` suspends the live loop for automated collection.
+Three.js renders grass, trees, terrain and brick walls. Rigged soldiers turn toward one another while moving and strafing. Inverse kinematics keeps hands on the rifle and bends the knees during crouching. Bullets, wall impacts and particles use the same ground-depth coordinate as the simulation. The fixed-step simulation performs swept collision tests in all three axes and processes wall crossings before player hits.
 
-Automated gameplay tests use a mock renderer and do not establish WebGL rendering correctness. Browser-rendered evidence and numerical motion traces are collected separately. Numeric contact/rigidity checks do not certify natural motion or correct finger wrapping; visual review remains necessary.
+Use **Quality: high/low** to disable shadows and reduce resolution on slower machines. Projectile and jump behavior are arcade-tuned, not a real-world ballistics model. Optional synthesized sound effects; no music.
+
+The local soldier asset is credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Open [qa-review.html](http://localhost:5174/qa-review.html) for the deterministic animation scrubber. Numerical rig checks supplement, rather than replace, visual motion review.

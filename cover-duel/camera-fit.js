@@ -1,0 +1,2 @@
+// Fit the full field and jump volume with padding for HUD, recoil and boots.
+export function fieldCameraDistance(aspect,fov=39){const n=Math.hypot(.85,1),dy=.85/n,dz=1/n,tan=Math.tan(fov*Math.PI/360);let distance=0;for(const x of[-8.6,8.6])for(const y of[-.7,3.1])for(const z of[-5.1,5.1]){const toward=y*dy+z*dz,up=y*dz-z*dy;distance=Math.max(distance,toward+Math.abs(x)/(tan*aspect*.78),toward+Math.abs(up)/(tan*.65))}return distance}
