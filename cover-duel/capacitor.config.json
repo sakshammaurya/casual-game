@@ -1,0 +1,6 @@
+﻿{
+  "appId": "com.sakshammaurya.coverduel",
+  "appName": "Cover Duel",
+  "webDir": "dist",
+  "android": {"backgroundColor": "#17232b"}
+}

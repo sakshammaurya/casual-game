@@ -1,1 +1,22 @@
-{"name":"cover-duel","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node server.mjs","test":"node --test *.test.mjs"},"dependencies":{"three":"0.180.0"}}
+{
+  "name": "cover-duel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test *.test.mjs",
+    "build": "node scripts/prepare-assets.mjs && vite build",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "vite": "^6.4.6"
+  }
+}

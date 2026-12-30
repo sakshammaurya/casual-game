@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cover Duel</string>
+    <string name="title_activity_main">Cover Duel</string>
+    <string name="package_name">com.sakshammaurya.coverduel</string>
+    <string name="custom_url_scheme">com.sakshammaurya.coverduel</string>
+</resources>

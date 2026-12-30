@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5174. Blue uses WASD to move, Space to jump, C to crouch, and F to shoot. Orange uses arrow keys to move, Enter to jump, K to crouch, and L to shoot. Walls break after four hits, and penetrating bullets deal reduced damage. First to two round wins takes the match. Run `npm test` in `cover-duel` for its 13 gameplay, runtime, and camera tests. See [the controls and rules](./cover-duel/README.md).
+Open http://localhost:5174. Blue uses WASD to move, Space to jump, C to crouch, and F to shoot. Orange uses arrow keys to move, Enter to jump, K to crouch, and L to shoot. Walls break after four hits, and penetrating bullets deal reduced damage. First to two round wins takes the match. Run `npm test` in `cover-duel` for its 16 gameplay, runtime, and camera tests. Mobile solo play includes a follow camera and analog joystick. An Android project is included; see [release preparation](./cover-duel/ANDROID_RELEASE.md). See [the controls and rules](./cover-duel/README.md).
 
 ## Run Wildwood
 
