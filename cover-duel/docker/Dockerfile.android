@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+FROM eclipse-temurin:21-jdk-jammy@sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1 AS java
+FROM node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS toolchain
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk
+ENV PATH="/opt/java/openjdk/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/opt/android-sdk/build-tools/36.0.0:${PATH}"
+ARG ANDROID_TOOLS_VERSION=13114758
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /opt/android-sdk/cmdline-tools && \
+    curl --fail --location --retry 3 "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_TOOLS_VERSION}_latest.zip" -o /tmp/android-tools.zip && \
+    unzip -q /tmp/android-tools.zip -d /opt/android-sdk/cmdline-tools && \
+    mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest && rm /tmp/android-tools.zip && \
+    yes | sdkmanager --licenses >/dev/null
+RUN sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'build-tools;35.0.0'
+WORKDIR /work
+FROM toolchain AS build
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY . .
+RUN npm test && npm run android:sync
+RUN --mount=type=cache,target=/root/.gradle --mount=type=cache,target=/root/.android \
+    cd android && sh gradlew --no-daemon --max-workers=2 assembleDebug bundleRelease testDebugUnitTest lintDebug
+RUN mkdir -p /artifacts && \
+    cp android/app/build/outputs/apk/debug/app-debug.apk /artifacts/cover-duel-debug.apk && \
+    cp android/app/build/outputs/bundle/release/app-release.aab /artifacts/cover-duel-release-unsigned.aab && \
+    apksigner verify --verbose /artifacts/cover-duel-debug.apk > /artifacts/apk-verification.txt && \
+    aapt dump badging /artifacts/cover-duel-debug.apk > /artifacts/apk-metadata.txt && \
+    cp android/app/build/reports/lint-results-debug.html /artifacts/lint-report.html && \
+    cp -r android/app/build/reports/tests/testDebugUnitTest /artifacts/unit-tests && \
+    cd /artifacts && sha256sum *.apk *.aab > SHA256SUMS.txt
+FROM scratch AS artifacts
+COPY --from=build /artifacts/ /
